@@ -1,4 +1,4 @@
-[index (7).html](https://github.com/user-attachments/files/36379666/index.7.html)
+[index (8).html](https://github.com/user-attachments/files/36379867/index.8.html)
 <!DOCTYPE html>
 <html lang="vi"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -144,13 +144,13 @@ const FIREBASE_CONFIG = {
 let useFB=!!(typeof FIREBASE_CONFIG!=='undefined'&&FIREBASE_CONFIG&&window.firebase),fdb;
 if(useFB){try{firebase.initializeApp(FIREBASE_CONFIG);fdb=firebase.database()}catch(e){console.error('Firebase lỗi, chuyển sang offline:',e);useFB=false}}
 const TS=()=>useFB?firebase.database.ServerValue.TIMESTAMP:Date.now();
-const LK='gs_local',bc=new BroadcastChannel('gs'),lis=[];let store=JSON.parse(localStorage.getItem(LK)||'{}');
+const LK='gs_local',bc=window.BroadcastChannel?new BroadcastChannel('gs'):{postMessage(){}},lis=[];let store=JSON.parse(localStorage.getItem(LK)||'{}');
 const ks=p=>p.split('/').filter(Boolean);
 function lget(p){let o=store;for(const x of ks(p)){if(o==null)return null;o=o[x]}return o===undefined?null:o}
 function lset(p,v){const k=ks(p);let o=store;k.slice(0,-1).forEach(x=>{if(typeof o[x]!='object'||o[x]==null)o[x]={};o=o[x]});v==null?delete o[k.at(-1)]:o[k.at(-1)]=v}
 const fire=()=>lis.forEach(([p,cb])=>cb(lget(p)));
 bc.onmessage=()=>{store=JSON.parse(localStorage.getItem(LK)||'{}');fire()};
-const VER='bản 15/12-c';
+const VER='bản 15/12-d';
 function net(t){let c=document.getElementById('net');if(!c){c=document.createElement('div');c.id='net';document.body.appendChild(c)}c.textContent=t+' · '+VER}
 const DEV=localStorage.getItem('gs_dev')||(v=>{localStorage.setItem('gs_dev',v);return v})(Math.random().toString(36).slice(2)+Date.now().toString(36));
 const DB={set(p,v){if(useFB)return fdb.ref(p).set(v).catch(e=>net('🔴 Firebase từ chối ghi dữ liệu ('+(e.code||e.message)+') – kiểm tra Rules'));lset(p,v);localStorage.setItem(LK,JSON.stringify(store));bc.postMessage(1);fire()},
@@ -250,7 +250,7 @@ function player(){
   <div class="bellwrap"><button id="bell" class="${w?(mine?'win':'lock'):blk?'lock':''}" ${w||blk?'disabled':''}>${blk?'Bạn đã trả lời sai câu này':!w?'BẤM!':mine?'🎉 Bạn nhanh nhất!':'Đội '+esc(tn(w.id))+' đã giành quyền bấm chuông trước!'}</button>
   <div class="mut center">${blk?'Nhường tổ khác – chờ câu tiếp theo…':!w?'Sẵn sàng – bấm thật nhanh!':mine?'Giơ tay trả lời!':'Chờ Admin mở khóa lượt mới…'}</div></div>`;
   const b=$('#bell');b.onclick=()=>{if(winner()||(D.state.wrong||[]).includes(id))return;navigator.vibrate?.(80);DB.set(R('presses/'+id),{turn:D.state.turn||0,q:D.state.q||0,t:TS()})}};
- const start=()=>{DB.on(R('teams'),v=>{D.teams=v||{};if(id&&(!D.teams[id]||D.teams[id].owner!==DEV)){id=null;join();return}draw()});DB.on(R('state'),v=>{D.state=v||{turn:0,scores:{}};draw()});DB.on(R('presses'),v=>{D.presses=v||{};draw()});DB.on(R('orders'),v=>{D.orders=v||{};draw()})};
+ const start=()=>{DB.on(R('ver'),v=>{let o=document.getElementById('oldver');if(!v||v===VER){o&&o.remove();return}if(!o){o=document.createElement('div');o.id='oldver';o.style.cssText='position:fixed;top:0;left:0;right:0;z-index:60;background:#e5566f;color:#fff;padding:.7rem;text-align:center;font-weight:700';o.innerHTML='⚠ Điện thoại đang chạy bản CŨ. <button class="pri" onclick="location.replace(location.pathname+\'?room='+room+'&v=\'+Date.now())">Tải bản mới</button>';document.body.appendChild(o)}});DB.on(R('teams'),v=>{D.teams=v||{};if(id&&(!D.teams[id]||D.teams[id].owner!==DEV)){id=null;join();return}draw()});DB.on(R('state'),v=>{D.state=v||{turn:0,scores:{}};draw()});DB.on(R('presses'),v=>{D.presses=v||{};draw()});DB.on(R('orders'),v=>{D.orders=v||{};draw()})};
  join();
 }
 
@@ -284,6 +284,7 @@ function admin(){DB.once(R('adminpw'),cur=>{
   if(first){DB.set(R('adminpw'),h)}else if(h!==cur){$('#aerr').textContent='Sai mật khẩu.';return}
   sessionStorage.setItem('gs_ok_'+room,h);adminStart()}})}
 function adminStart(){
+ DB.set(R('ver'),VER);
  const link=location.origin+location.pathname+'?room='+room;
  $('#app').innerHTML=`<div id="top"><div id="banner"></div></div><div id="wrap"><main><div id="nav"></div>
  <div id="tm"><span id="timer">0</span>${[15,20,45,60].map(s=>`<button onclick="T(${s})">${s}s</button>`).join('')}<button onclick="clearInterval(tv);tl=0;tick()">Dừng</button></div><div id="view"></div></main>
